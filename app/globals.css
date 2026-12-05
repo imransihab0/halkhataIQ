@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* ============================================================
+   HalkhataIQ design tokens
+   Dark "ink" plane for the marketing + lender surfaces; an
+   explicit light "paper" set for the merchant app screens that
+   render inside the phone frame. Chart series hexes are the
+   output of the palette validator (see SOURCES.md), stepped
+   separately for the dark and light surfaces.
+   ============================================================ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-bn: var(--font-bn), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-hand), var(--font-bn), cursive;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* dark plane */
+  --color-base: #070b09;
+  --color-base-2: #0a100d;
+  --color-surface: #0f1613;
+  --color-surface-2: #16201b;
+  --color-surface-3: #1d2922;
+  --color-line: #1e2a24;
+  --color-line-2: #2a3a32;
+  --color-ink: #f3f7f5;
+  --color-ink-2: #a9b6af;
+  --color-ink-3: #6e7d75;
+
+  /* brand */
+  --color-brand: #16a77a;
+  --color-brand-2: #0e8c64;
+  --color-brand-3: #0a6a4c;
+  --color-amber: #d98e2b;
+  --color-amber-2: #b5731d;
+
+  /* light paper plane (merchant app screens) */
+  --color-paper: #ffffff;
+  --color-paper-2: #f5f7f6;
+  --color-paper-3: #ebefed;
+  --color-paper-line: #e2e7e4;
+  --color-paper-ink: #0b0f0d;
+  --color-paper-ink-2: #4d5a53;
+  --color-paper-ink-3: #7c8a82;
+
+  /* chart series - dark surface #0f1613 (validated, all-pairs) */
+  --color-s1: #1aa873;
+  --color-s2: #cf7a24;
+  --color-s3: #3987e5;
+  /* chart series - light surface #ffffff (validated, all-pairs) */
+  --color-s1l: #0e9a6b;
+  --color-s2l: #c2690a;
+  --color-s3l: #2a78d6;
+
+  /* status - fixed, never themed; always paired with icon + label */
+  --color-good: #0ca30c;
+  --color-warn: #fab219;
+  --color-serious: #ec835a;
+  --color-critical: #d03b3b;
+
+  /* ordinal ramp - one hue, monotone L, validated with --ordinal */
+  --color-ord-1: #1c5cab;
+  --color-ord-2: #3987e5;
+  --color-ord-3: #6da7ec;
+  --color-ord-4: #9ec5f4;
+  --color-ord-5: #cde2fb;
+  /* diverging poles for signed contributions (warm/cool, gray midpoint) */
+  --color-pos: #3987e5;
+  --color-neg: #e66767;
+
+  /* chart chrome */
+  --color-grid: #2c2c2a;
+  --color-grid-l: #e1e0d9;
+  --color-axis: #898781;
+
+  --animate-scan: scan 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-float: float 7s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0% { transform: translateY(-6%); }
+  50% { transform: translateY(104%); }
+  100% { transform: translateY(-6%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection { background: color-mix(in oklab, var(--color-brand) 35%, transparent); }
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Bangla text gets the Bangla stack + a touch more line height,
+   since Bengali conjuncts need vertical room. */
+.bn {
+  font-family: var(--font-bn);
+  line-height: 1.55;
+}
+
+/* A hairline that reads as a seam rather than a border. */
+.hair {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-line-2) 15%,
+    var(--color-line-2) 85%,
+    transparent
+  );
+}
+
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scroll reveal - opt-in, driven by IntersectionObserver. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
