@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HalkhataIQ — Aethermind 2026 Round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --base:#070b09; --surface:#0f1613; --surface2:#16201b; --line:#1e2a24; --line2:#2a3a32;
+    --ink:#f3f7f5; --ink2:#a9b6af; --ink3:#6e7d75;
+    --brand:#16a77a; --brand2:#0e8c64; --amber:#d98e2b;
+    --good:#0ca30c; --warn:#fab219; --crit:#d03b3b;
+    --s1:#1aa873; --s2:#cf7a24; --s3:#3987e5;
+  }
+  @page { size: A4 landscape; margin: 0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:var(--base); }
+  body{
+    font-family:"Inter",system-ui,sans-serif; color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .bn{ font-family:"Hind Siliguri","Inter",sans-serif; line-height:1.5; }
+  .mono{ font-family:"JetBrains Mono",monospace; }
+
+  .slide{
+    position:relative; width:297mm; height:210mm; overflow:hidden;
+    padding:14mm 16mm; display:flex; flex-direction:column;
+    background:var(--base); page-break-after:always; break-after:page;
+  }
+  .slide:last-child{ page-break-after:auto; break-after:auto; }
+
+  /* --- chrome --- */
+  .top{ display:flex; justify-content:space-between; align-items:center;
+        padding-bottom:4mm; border-bottom:1px solid var(--line); margin-bottom:7mm; }
+  .brandline{ display:flex; align-items:center; gap:0; font-size:10pt; font-weight:600; letter-spacing:-0.01em; }
+  .brandline svg{ margin-right:2.5mm; }
+  .brandline .iq{ color:var(--brand); }
+  .pagenum{ font-size:8pt; color:var(--ink3); letter-spacing:.14em; text-transform:uppercase; }
+  .kicker{ font-size:8pt; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--brand); }
+  h1{ font-size:30pt; line-height:1.08; letter-spacing:-0.025em; font-weight:600; }
+  h2{ font-size:22pt; line-height:1.12; letter-spacing:-0.022em; font-weight:600; margin-top:3mm; }
+  .lead{ font-size:10.5pt; line-height:1.55; color:var(--ink2); max-width:150mm; margin-top:4mm; }
+  .bnline{ font-size:12pt; color:var(--brand); margin-top:2.5mm; }
+
+  .fill{ margin-top:auto; }
+  .foot{ margin-top:auto; padding-top:4mm; border-top:1px solid var(--line);
+         display:flex; justify-content:space-between; font-size:7.5pt; color:var(--ink3); }
+
+  /* --- building blocks --- */
+  .grid{ display:grid; gap:4mm; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:3.5mm; padding:5mm; }
+  .card h3{ font-size:10.5pt; font-weight:600; margin-bottom:2mm; }
+  .card p{ font-size:8.5pt; line-height:1.5; color:var(--ink2); }
+  .stat{ background:var(--surface); border:1px solid var(--line); border-radius:3.5mm; padding:5mm; }
+  .stat .v{ font-size:25pt; font-weight:600; letter-spacing:-0.03em; line-height:1; }
+  .stat .v.accent{ color:var(--brand); }
+  .stat .l{ font-size:8.5pt; font-weight:500; margin-top:2.5mm; }
+  .stat .n{ font-size:7.5pt; color:var(--ink3); margin-top:1.5mm; line-height:1.45; }
+
+  ul.ticks{ list-style:none; display:grid; gap:2.5mm; }
+  ul.ticks li{ position:relative; padding-left:5mm; font-size:9pt; line-height:1.5; color:var(--ink2); }
+  ul.ticks li::before{ content:""; position:absolute; left:0; top:1.7mm; width:1.8mm; height:1.8mm;
+                       border-radius:50%; background:var(--brand); opacity:.75; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th,td{ text-align:left; padding:2.1mm 3mm; font-size:8.5pt; }
+  thead th{ background:var(--surface2); color:var(--ink2); font-size:7.5pt; font-weight:500; }
+  tbody tr{ border-top:1px solid var(--line); }
+  tbody td,tbody th{ background:var(--surface); vertical-align:top; }
+  tbody th{ font-weight:600; font-size:8.5pt; }
+  .num{ text-align:right; font-variant-numeric:tabular-nums; }
+  .us td,.us th{ background:rgba(22,167,122,.08); }
+  .us th{ color:var(--brand); }
+  .yes{ color:var(--good); font-weight:600; }
+  .no{ color:var(--ink3); }
+
+  .pill{ display:inline-flex; align-items:center; gap:1.5mm; border:1px solid var(--line2);
+         border-radius:20mm; padding:1.2mm 3mm; font-size:7.5pt; color:var(--ink2); }
+  .pill.brand{ border-color:rgba(22,167,122,.35); background:rgba(22,167,122,.1); color:var(--brand); font-weight:600; }
+  .pill.amber{ border-color:rgba(217,142,43,.35); background:rgba(217,142,43,.1); color:var(--amber); font-weight:600; }
+
+  .glow{ position:absolute; border-radius:50%; filter:blur(28mm); opacity:.2; pointer-events:none; }
+
+  /* ledger mini */
+  .ledger{ position:relative; border-radius:2.5mm; overflow:hidden; aspect-ratio:3/4;
+           background:linear-gradient(176deg,#fdf8ec,#f3e9d2); box-shadow:0 8mm 16mm -8mm rgba(0,0,0,.7); }
+  .ledger .rules{ position:absolute; inset:0; opacity:.5;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 8.9%,#c9bfa4 8.9%,#c9bfa4 9.05%);
+    background-position:0 16%; }
+  .ledger .marg{ position:absolute; top:0; bottom:0; left:14%; width:.3mm; background:rgba(200,169,138,.6); }
+  .ledger .hd{ position:absolute; left:6%; right:6%; top:5%; font-family:"Hind Siliguri",sans-serif;
+               color:#2d2415; font-size:7.5pt; }
+  .ledger .row{ position:absolute; left:6%; right:6%; display:flex; font-family:"Hind Siliguri",sans-serif;
+                color:#241d10; font-size:7pt; align-items:center; }
+  .ledger .row span:nth-child(1){ width:20%; }
+  .ledger .row span:nth-child(2){ width:44%; }
+  .ledger .row span:nth-child(3){ width:18%; text-align:right; }
+  .ledger .row span:nth-child(4){ width:18%; text-align:right; }
+  .ledger .box{ position:absolute; left:4.5%; right:4.5%; border:.4mm solid rgba(22,167,122,.9);
+                background:rgba(22,167,122,.1); border-radius:.8mm; }
+
+  /* gauge */
+  .gauge{ text-align:center; }
+  .gauge .val{ font-size:26pt; font-weight:600; letter-spacing:-0.03em; line-height:1; }
+  .gauge .band{ display:inline-flex; gap:1.5mm; align-items:center; margin-top:2mm; font-size:8pt;
+                font-weight:600; color:var(--good); background:rgba(12,163,12,.14);
+                padding:1mm 2.5mm; border-radius:20mm; }
+
+  /* stage strip */
+  .stages{ display:grid; grid-template-columns:repeat(5,1fr); gap:3mm; }
+  .stage{ background:var(--surface); border:1px solid var(--line); border-radius:3mm; padding:4mm; }
+  .stage .n{ font-size:8pt; color:var(--brand); font-weight:600; }
+  .stage h4{ font-size:9pt; font-weight:600; margin-top:2.5mm; }
+  .stage .bnx{ font-size:7.5pt; color:var(--ink3); margin-top:1mm; }
+  .stage p{ font-size:7.5pt; line-height:1.45; color:var(--ink2); margin-top:2.5mm; }
+  .stage .tools{ font-size:6.5pt; color:var(--ink3); margin-top:3mm; padding-top:2.5mm;
+                 border-top:1px solid var(--line); line-height:1.4; }
+
+  .srcnote{ font-size:7pt; color:var(--ink3); margin-top:3mm; line-height:1.45; }
+  .linkrow{ display:flex; gap:5mm; flex-wrap:wrap; font-size:8.5pt; }
+  .linkrow a{ color:var(--brand); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · COVER ============ -->
+<section class="slide" style="justify-content:center">
+  <div class="glow" style="width:150mm;height:90mm;left:-20mm;top:-20mm;background:#16a77a"></div>
+  <div class="glow" style="width:110mm;height:70mm;right:-20mm;bottom:-20mm;background:#0e8c64;opacity:.14"></div>
+
+  <div class="fill" style="display:grid;grid-template-columns:1.25fr .75fr;gap:14mm;align-items:center;position:relative">
+    <div>
+      <div style="display:flex;gap:3mm;margin-bottom:8mm">
+        <span class="pill brand">Aethermind 2026 · Round 1</span>
+        <span class="pill">Fintech &amp; Financial Inclusion</span>
+        <span class="pill amber">UN SDG target 8.10</span>
+      </div>
+
+      <div class="brandline" style="font-size:13pt;margin-bottom:6mm">
+        <svg width="30" height="30" viewBox="0 0 32 32">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#0f1613" stroke="#1e2a24"/>
+          <g stroke="#2a3a32" stroke-width="1.5" stroke-linecap="round">
+            <path d="M8 11h7"/><path d="M8 16h5"/><path d="M8 21h9"/>
+          </g>
+          <path d="M9 22.5c3.6 0 5.2-3.2 7-6.4C17.8 12.9 19.6 9.5 23 9.5" fill="none"
+                stroke="#16a77a" stroke-width="2.25" stroke-linecap="round"/>
+          <circle cx="23" cy="9.5" r="2.6" fill="#16a77a"/>
+        </svg><span>Halkhata<span class="iq">IQ</span></span>
+      </div>
+
+      <h1 style="font-size:33pt">Her ledger <span style="color:var(--ink3)">is</span> her credit history.</h1>
+      <p class="bn bnline" style="font-size:14pt">হাতের হালখাতা এখনই ব্যাংক-উপযোগী ক্রেডিট প্রোফাইল।</p>
+      <p class="lead" style="font-size:10.5pt;max-width:160mm">
+        AI-powered alternative credit scoring and digital bookkeeping that turns a micro-merchant's
+        paper <span class="bn" style="color:var(--ink)">হালখাতা</span> and bKash/Nagad history into a
+        verified, lender-ready credit file — in under a minute instead of three weeks.
+      </p>
+
+      <div class="linkrow" style="margin-top:9mm">
+        <span style="color:var(--ink3)">Live prototype</span>
+        <a href="https://halkhataiq.vercel.app">halkhataiq.vercel.app</a>
+        <span style="color:var(--ink3)">Source</span>
+        <a href="https://github.com/imransihab0/halkhataIQ">github.com/imransihab0/halkhataIQ</a>
+      </div>
+    </div>
+
+    <!-- paper in, signal out -->
+    <div style="position:relative">
+      <div class="ledger" style="transform:rotate(-2.2deg)">
+        <div class="rules"></div><div class="marg"></div>
+        <div class="hd">হালখাতা — মায়ের দোয়া স্টোর<div style="font-size:6pt;color:#6b5c3e;margin-top:.6mm">ডিসেম্বর ২০২৬ · মিরপুর ১১</div></div>
+        <div class="row" style="top:26%"><span>১ ডিসে</span><span>করিম মিয়া</span><span>৪২০</span><span>৪২০</span></div>
+        <div class="row" style="top:35%"><span>১ ডিসে</span><span>সালমা খাতুন</span><span>৩৮০</span><span>১৮০</span></div>
+        <div class="row" style="top:44%"><span>২ ডিসে</span><span>রফিক ভাই</span><span>২৬৫</span><span>—</span></div>
+        <div class="row" style="top:53%"><span>২ ডিসে</span><span>নাসরিন</span><span>১৯৫</span><span>১৯৫</span></div>
+        <div class="row" style="top:62%"><span>৩ ডিসে</span><span>জামাল উদ্দিন</span><span>৬৪০</span><span>৩০০</span></div>
+        <div class="box" style="top:24.8%;height:7.6%"></div>
+        <div class="box" style="top:33.8%;height:7.6%"></div>
+        <div class="box" style="top:42.8%;height:7.6%;border-color:rgba(217,142,43,.9);background:rgba(217,142,43,.12)"></div>
+        <div class="box" style="top:51.8%;height:7.6%"></div>
+      </div>
+
+      <div style="position:absolute;right:-6mm;bottom:-8mm;width:46mm;background:var(--surface);
+                  border:1px solid var(--line2);border-radius:3.5mm;padding:4mm;
+                  box-shadow:0 10mm 20mm -8mm rgba(0,0,0,.85)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:6.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)">Assessed</span>
+          <span style="font-size:6.5pt;font-weight:600;color:var(--brand);background:rgba(22,167,122,.12);
+                       border-radius:10mm;padding:.6mm 2mm">38s</span>
+        </div>
+        <div class="gauge" style="margin-top:2mm">
+          <svg viewBox="0 0 120 66" width="100%">
+            <path d="M14 60 A46 46 0 0 1 106 60" fill="none" stroke="#1d2922" stroke-width="8" stroke-linecap="round"/>
+            <path d="M14 60 A46 46 0 0 1 92.5 27.5" fill="none" stroke="#0ca30c" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="92.5" cy="27.5" r="5.2" fill="#0f1613"/><circle cx="92.5" cy="27.5" r="3.4" fill="#0ca30c"/>
+          </svg>
+          <div class="val" style="font-size:20pt;margin-top:-5mm">710</div>
+          <div class="band" style="font-size:7pt">✓ Good</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);
+                    margin-top:3mm;padding-top:2.5mm">
+          <div><div style="font-size:6.5pt;color:var(--ink3)">Eligible for</div>
+               <div style="font-size:9pt;font-weight:600">৳85,000</div></div>
+          <div style="text-align:right"><div style="font-size:6.5pt;color:var(--ink3)">Monthly</div>
+               <div style="font-size:9pt;font-weight:600">৳1.7L</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Team DIU_Legacy1831 · AM26-0146 · Daffodil International University</span>
+    <span>01 / 07</span>
+  </div>
+</section>
+
+<!-- ============ 2 · PROBLEM ============ -->
+<section class="slide">
+  <div class="top">
+    <div class="brandline">Halkhata<span class="iq">IQ</span></div>
+    <span class="pagenum">The problem</span>
+  </div>
+
+  <span class="kicker fill">The problem</span>
+  <h2>A healthy business that no lender can see</h2>
+  <p class="lead">
+    Rahima Begum takes about <strong style="color:var(--ink);font-weight:600">৳5,600 a day</strong> through her
+    grocery shop in Mirpur. Seven years trading, every customer's
+    <span class="bn" style="color:var(--ink)">বাকি</span> tracked by hand, never a missed wholesaler payment —
+    and never a bank loan, because none of it exists in a format a credit committee can accept.
+  </p>
+
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:7mm">
+    <div class="stat"><div class="v accent">80%+</div><div class="l">Shut out of formal working capital</div>
+      <div class="n">Informal micro-merchants with no balance sheet, collateral or credit file.</div></div>
+    <div class="stat"><div class="v">30–50%</div><div class="l">Effective yearly cost from mahajans</div>
+      <div class="n">Available within the hour — and compounds faster than the shop grows.</div></div>
+    <div class="stat"><div class="v">2–3 wks</div><div class="l">Manual underwriting turnaround</div>
+      <div class="n">Field visits and branch approval for a single micro-loan file.</div></div>
+    <div class="stat"><div class="v">৳0</div><div class="l">Of her history a bank can read</div>
+      <div class="n">Years of disciplined bookkeeping, in a notebook no system can parse.</div></div>
+  </div>
+
+  <p style="font-size:9pt;color:var(--ink2);margin-top:7mm">
+    So when the shop needs ৳85,000 to stock up before Eid, she picks between two bad options —
+    and most merchants pick the fast one.
+  </p>
+
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:4mm">
+    <div class="card"><h3 style="color:var(--crit)">The mahajan</h3>
+      <p><strong style="color:var(--ink)">Same day · 3–4%/month.</strong> No paperwork, no questions —
+      and a debt spiral that can swallow the shop.</p></div>
+    <div class="card"><h3>The MFI file</h3>
+      <p><strong style="color:var(--ink)">2–3 weeks · 1.5–2%/month.</strong> Affordable, but needs guarantors,
+      officer visits and documents she does not have.</p></div>
+    <div class="card" style="border-color:rgba(22,167,122,.35);background:rgba(22,167,122,.05)">
+      <h3 style="color:var(--brand)">HalkhataIQ</h3>
+      <p><strong style="color:var(--ink)">Under a minute · 1.5–2%/month.</strong> Her own ledger and MFS history
+      become the file — scored, explained, auditable.</p></div>
+  </div>
+
+  <div class="foot">
+    <span>The gap is not willingness to lend. It is the missing, verifiable file.</span>
+    <span>02 / 07</span>
+  </div>
+</section>
+
+<!-- ============ 3 · SOLUTION / USER FLOW ============ -->
+<section class="slide">
+  <div class="top">
+    <div class="brandline">Halkhata<span class="iq">IQ</span></div>
+    <span class="pagenum">How users use it</span>
+  </div>
+
+  <span class="kicker fill">The core flow</span>
+  <h2>Three steps, under a minute, in her own language</h2>
+  <p class="lead">No forms, no documents, no branch visit. She photographs what she already writes down each evening.</p>
+
+  <div style="display:grid;grid-template-columns:62mm 1fr 1fr 52mm;gap:5mm;margin-top:7mm;align-items:start">
+    <!-- ledger -->
+    <div>
+      <div class="ledger">
+        <div class="rules"></div><div class="marg"></div>
+        <div class="hd">হালখাতা — মায়ের দোয়া স্টোর<div style="font-size:6pt;color:#6b5c3e;margin-top:.6mm">ডিসেম্বর ২০২৬ · মিরপুর ১১</div></div>
+        <div class="row" style="top:26%"><span>১ ডিসে</span><span>করিম মিয়া</span><span>৪২০</span><span>৪২০</span></div>
+        <div class="row" style="top:35%"><span>১ ডিসে</span><span>সালমা খাতুন</span><span>৩৮০</span><span>১৮০</span></div>
+        <div class="row" style="top:44%"><span>২ ডিসে</span><span>রফিক ভাই</span><span>২৬৫</span><span>—</span></div>
+        <div class="row" style="top:53%"><span>২ ডিসে</span><span>নাসরিন</span><span>১৯৫</span><span>১৯৫</span></div>
+        <div class="row" style="top:62%"><span>৩ ডিসে</span><span>জামাল উদ্দিন</span><span>৬৪০</span><span>৩০০</span></div>
+        <div class="box" style="top:24.8%;height:7.6%"></div>
+        <div class="box" style="top:33.8%;height:7.6%"></div>
+        <div class="box" style="top:42.8%;height:7.6%;border-color:rgba(217,142,43,.9);background:rgba(217,142,43,.12)"></div>
+      </div>
+      <p style="font-size:7pt;color:var(--ink3);margin-top:2.5mm">
+        Simulated ledger page with per-row OCR confidence. Drawn in code, not photographed.
+      </p>
+    </div>
+
+    <div class="card" style="height:100%">
+      <span class="pill brand" style="margin-bottom:3mm">Step 1</span>
+      <h3>Photograph the ledger</h3>
+      <p class="bn" style="color:var(--brand);font-size:8.5pt;margin:1.5mm 0 2.5mm">খাতার ছবি তুলুন</p>
+      <p>One page at a time. The app straightens the photo, finds the rows, reads the Bangla handwriting
+         and amounts, then shows her what it read — a wrong digit is a single tap to fix.</p>
+    </div>
+
+    <div class="card" style="height:100%">
+      <span class="pill brand" style="margin-bottom:3mm">Step 2</span>
+      <h3>Verify against the rails</h3>
+      <p class="bn" style="color:var(--brand);font-size:8.5pt;margin:1.5mm 0 2.5mm">বিকাশ/নগদের সাথে মিলিয়ে দেখা</p>
+      <p>Her bKash or Nagad merchant statement is reconciled against the ledger. Duplicate pages,
+         invented round numbers and implausible spikes are caught before any of it reaches a score.</p>
+    </div>
+
+    <div class="card" style="height:100%">
+      <span class="pill brand" style="margin-bottom:3mm">Step 3</span>
+      <h3 style="font-size:9.5pt">A score a lender trusts</h3>
+      <div class="gauge" style="margin:4mm 0">
+        <svg viewBox="0 0 120 66" width="100%">
+          <path d="M14 60 A46 46 0 0 1 106 60" fill="none" stroke="#1d2922" stroke-width="8" stroke-linecap="round"/>
+          <path d="M14 60 A46 46 0 0 1 92.5 27.5" fill="none" stroke="#0ca30c" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="92.5" cy="27.5" r="5.2" fill="#070b09"/><circle cx="92.5" cy="27.5" r="3.4" fill="#0ca30c"/>
+        </svg>
+        <div class="val" style="margin-top:-4mm">710</div>
+        <div class="band">✓ Good</div>
+        <p style="font-size:7pt;color:var(--ink3);margin-top:2mm">300–850 scale</p>
+      </div>
+      <p style="font-size:8pt">Eligible for <strong style="color:var(--brand)">৳85,000</strong> ·
+         decision in <strong style="color:var(--ink)">38s</strong>, with ranked reasons for both sides.</p>
+    </div>
+  </div>
+
+  <p class="srcnote" style="margin-top:6mm">
+    Two surfaces, one record: the merchant gets a bookkeeper and a digital <span class="bn">বাকি</span> book
+    she keeps using daily; the lender gets a file it can underwrite. The bookkeeping is the retention
+    engine — the score is the by-product that compounds each month she keeps scanning.
+  </p>
+
+  <div class="foot">
+    <span>Walk the full nine-step flow at halkhataiq.vercel.app/demo</span>
+    <span>03 / 07</span>
+  </div>
+</section>
+
+<!-- ============ 4 · AI PIPELINE ============ -->
+<section class="slide">
+  <div class="top">
+    <div class="brandline">Halkhata<span class="iq">IQ</span></div>
+    <span class="pagenum">Technology</span>
+  </div>
+
+  <span class="kicker fill">How the AI works</span>
+  <h2>Five stages between a paper page and a lending decision</h2>
+  <p class="lead">Each stage has one job and hands a checkable artefact to the next — which is why a wrong
+     answer can be traced to the stage that produced it.</p>
+
+  <div class="stages" style="margin-top:7mm">
+    <div class="stage"><div class="n mono">01</div><h4>Capture &amp; clean</h4>
+      <div class="bnx bn">ছবি পরিষ্কার করা</div>
+      <p>Page-boundary detection, perspective correction, deskew, shadow flattening, cell segmentation, quality gate.</p>
+      <div class="tools mono">OpenCV · Adaptive threshold</div></div>
+    <div class="stage"><div class="n mono">02</div><h4>Read the entries</h4>
+      <div class="bnx bn">লেখা পড়া</div>
+      <p>Handwritten Bangla/English numeral recognition per cell with per-field confidence, plus an MFS statement parser.</p>
+      <div class="tools mono">Bangla OCR · CRNN decoder</div></div>
+    <div class="stage"><div class="n mono">03</div><h4>Verify &amp; detect</h4>
+      <div class="bnx bn">সত্যতা যাচাই</div>
+      <p>Duplicate-page hashing, digit-distribution tests, growth plausibility, ledger↔MFS reconciliation.</p>
+      <div class="tools mono">Perceptual hash · Isolation Forest</div></div>
+    <div class="stage"><div class="n mono">04</div><h4>Engineer features</h4>
+      <div class="bnx bn">ফিচার তৈরি</div>
+      <p>Cash-flow stability, baki recovery velocity, inflow regularity, supplier cadence, seasonality exposure.</p>
+      <div class="tools mono">pandas · Rolling-window stats</div></div>
+    <div class="stage"><div class="n mono">05</div><h4>Score &amp; explain</h4>
+      <div class="bnx bn">স্কোর ও ব্যাখ্যা</div>
+      <p>Gradient-boosted PD model calibrated to 300–850, SHAP attributions, adverse-action reasons, versioned per decision.</p>
+      <div class="tools mono">XGBoost · SHAP</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:6mm">
+    <div class="card">
+      <h3>Why a chat model cannot do this job</h3>
+      <table style="margin-top:3mm">
+        <tbody>
+          <tr><th style="width:38%">Read handwritten Bangla numerals</th>
+              <td>A prompt hallucinates plausible digits and reports no per-field confidence.</td></tr>
+          <tr><th>Catch a fabricated spike</th>
+              <td>"Do these look fake?" yields an opinion, not a statistical test against an independent record.</td></tr>
+          <tr><th>Predict default risk</th>
+              <td>A prompt cannot be calibrated, back-tested on repayment outcomes, or held to a stable threshold.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>What we are honest about</h3>
+      <ul class="ticks" style="margin-top:3mm">
+        <li><strong style="color:var(--ink)">No repayment labels on day one.</strong> For the first six months the score
+            runs <em>alongside</em> the partner's field assessment; their decisions and actual repayment become our labels.</li>
+        <li><strong style="color:var(--ink)">OCR will misread some pages.</strong> Low-confidence fields must be
+            confirmed by the merchant before they can affect a score.</li>
+        <li><strong style="color:var(--ink)">A ledger can be gamed.</strong> It never scores alone — the reconciliation
+            gap against MFS records is itself a model feature.</li>
+        <li><strong style="color:var(--ink)">Alternative data can encode bias.</strong> Approval rates are reported
+            split by gender and rural/urban from the first cohort.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Full architecture, failure modes and build plan: halkhataiq.vercel.app/pipeline</span>
+    <span>04 / 07</span>
+  </div>
+</section>
+
+<!-- ============ 5 · MARKET ============ -->
+<section class="slide">
+  <div class="top">
+    <div class="brandline">Halkhata<span class="iq">IQ</span></div>
+    <span class="pagenum">Market</span>
+  </div>
+
+  <span class="kicker fill">Market &amp; alternatives</span>
+  <h2>The segment is not unbanked by choice — it is unreadable by design</h2>
+  <p class="lead">Bangladesh already has the lenders, the capital and the mobile-money rails. What is missing is a
+     credit file for the merchant who deals in cash and keeps score on paper.</p>
+
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:5mm">
+    <div class="card" style="padding:4mm"><h3 style="color:var(--brand);font-size:9pt">Who we serve</h3>
+      <p style="font-size:8pt">Informal micro-retail: mudi dokans, tea stalls, vegetable vendors, rural
+         retailers. ৳50,000–৳400,000 monthly, cash plus an MFS wallet, paper ledger as the only record.</p></div>
+    <div class="card" style="padding:4mm"><h3 style="color:var(--brand);font-size:9pt">Who pays us</h3>
+      <p style="font-size:8pt">Lenders who want this book of business and cannot cost-effectively underwrite
+         it: MRA-licensed NGO-MFIs, MFIs, NBFIs, and the agent-banking and SME arms of banks.</p></div>
+    <div class="card" style="padding:4mm"><h3 style="color:var(--brand);font-size:9pt">Why they buy</h3>
+      <p style="font-size:8pt">A field assessment costs officer time and weeks of calendar. Pricing far below
+         that cost makes an unservable segment profitable, and the integrity checks cut fraud loss.</p></div>
+    <div class="card" style="padding:4mm"><h3 style="color:var(--brand);font-size:9pt">Where we start</h3>
+      <p style="font-size:8pt">Two to three NGO-MFI branches in Dhaka plus one peri-urban district — highest
+         merchant density, where an officer can validate our score against their own judgement.</p></div>
+  </div>
+
+  <div style="margin-top:4mm;border:1px solid var(--line);border-radius:3.5mm;overflow:hidden">
+    <table>
+      <thead><tr><th style="width:30%">Existing alternative</th><th>Minutes, not weeks</th>
+        <th>Low cost per file</th><th>Working-capital ticket</th><th>Reads cash + paper</th></tr></thead>
+      <tbody>
+        <tr><th>Manual field assessment <span style="display:block;color:var(--ink3);font-weight:400;font-size:7.5pt">MFIs / NBFIs today — trusted, but cost per file caps growth</span></th>
+          <td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="no">—</td></tr>
+        <tr><th>Group-guarantee lending <span style="display:block;color:var(--ink3);font-weight:400;font-size:7.5pt">Classic microfinance — social collateral does not scale to working capital</span></th>
+          <td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+        <tr><th>MFS nano-loans <span style="display:block;color:var(--ink3);font-weight:400;font-size:7.5pt">Bank–MFS partnerships — only sees wallet activity, so tickets stay tiny</span></th>
+          <td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr class="us"><th>HalkhataIQ <span style="display:block;color:var(--ink3);font-weight:400;font-size:7.5pt">Reads the cash-and-paper reality, verifies it, explains the score to the committee</span></th>
+          <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="srcnote">
+    Market figures reflect the team's desk research (World Bank Findex, Microcredit Regulatory Authority,
+    Bangladesh Bank MFS statistics) and field conversations with merchants and loan officers. Figures still
+    pending a published citation are listed as such in SOURCES.md in the repository.
+  </p>
+
+  <div class="foot">
+    <span>Target customer: the lender. End beneficiary: the merchant.</span>
+    <span>05 / 07</span>
+  </div>
+</section>
+
+<!-- ============ 6 · BUSINESS MODEL ============ -->
+<section class="slide">
+  <div class="top">
+    <div class="brandline">Halkhata<span class="iq">IQ</span></div>
+    <span class="pagenum">Business model</span>
+  </div>
+
+  <span class="kicker fill">Business model</span>
+  <h2>We sell underwriting capacity, not loans</h2>
+  <p class="lead">HalkhataIQ takes no credit risk and holds no capital. Partners pay for assessments and for
+     the loans they unlock — asset-light, and aligned with the lender's own growth.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin-top:4mm">
+    <div class="card"><h3>Per-assessment fee</h3>
+      <div style="font-size:19pt;font-weight:600;color:var(--brand);letter-spacing:-0.03em;margin:1.5mm 0">৳50
+        <span style="font-size:8pt;color:var(--ink3);font-weight:400">per merchant scored</span></div>
+      <p>Charged only when a lender pulls a scored file — far below the officer-hours a manual field assessment consumes.</p></div>
+    <div class="card"><h3>Origination fee</h3>
+      <div style="font-size:19pt;font-weight:600;color:var(--brand);letter-spacing:-0.03em;margin:1.5mm 0">1%
+        <span style="font-size:8pt;color:var(--ink3);font-weight:400">of disbursed amount</span></div>
+      <p>Only on approved, disbursed loans. Revenue grows with the lender's book while we carry none of the credit risk.</p></div>
+    <div class="card"><h3>Monitoring subscription</h3>
+      <div style="font-size:19pt;font-weight:600;color:var(--brand);letter-spacing:-0.03em;margin:1.5mm 0">৳200
+        <span style="font-size:8pt;color:var(--ink3);font-weight:400">per borrower / year</span></div>
+      <p>Post-disbursement early warning: the merchant keeps scanning, the lender is alerted before an instalment is missed.</p></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:4mm;margin-top:3.5mm">
+    <div style="border:1px solid var(--line);border-radius:3.5mm;overflow:hidden">
+      <div style="padding:3mm 4mm;border-bottom:1px solid var(--line);background:var(--surface)">
+        <h3 style="font-size:10pt;font-weight:600">Unit economics, per assessment</h3></div>
+      <table>
+        <tbody>
+          <tr><th style="font-weight:400;color:var(--ink2)">Average approved ticket (modelled)</th><td class="num">৳72,500</td></tr>
+          <tr><th style="font-weight:400;color:var(--ink2)">Assessment fee</th><td class="num">৳50</td></tr>
+          <tr><th style="font-weight:400;color:var(--ink2)">Origination at 1% × 63% approval rate</th><td class="num">৳457</td></tr>
+          <tr><th>Blended revenue per assessment</th><td class="num" style="color:var(--brand);font-weight:600">৳507</td></tr>
+          <tr><th style="font-weight:400;color:var(--ink2)">Variable cost (compute, review, support)</th><td class="num">৳55</td></tr>
+          <tr><th>Contribution per assessment</th><td class="num" style="color:var(--brand);font-weight:600">৳452</td></tr>
+          <tr><th style="font-weight:400;color:var(--ink2)">Lender's current cost per manual file</th><td class="num">৳800–1,200</td></tr>
+        </tbody>
+      </table>
+      <p class="srcnote" style="padding:0 4mm 3mm;margin-top:2.5mm">Modelled figures from the pricing assumptions
+        above — not audited results. Every input is listed in SOURCES.md so a judge can challenge it directly.</p>
+    </div>
+
+    <div class="card">
+      <h3>Path to scale</h3>
+      <ul class="ticks" style="margin-top:3mm">
+        <li><strong style="color:var(--brand)">Months 0–6.</strong> Two to three NGO-MFI branch partnerships in Dhaka.
+            The score runs alongside the officer's judgement to build a labelled repayment dataset.</li>
+        <li><strong style="color:var(--brand)">Months 6–18.</strong> District expansion with the same partners, priced
+            per assessment. First repayment cohorts retrain the model on real outcomes rather than proxies.</li>
+        <li><strong style="color:var(--brand)">Months 18+.</strong> API integration into partner core-banking and
+            loan-management systems, plus the monitoring subscription on live borrowers.</li>
+      </ul>
+      <p style="font-size:8pt;color:var(--ink2);margin-top:4mm;padding-top:3.5mm;border-top:1px solid var(--line)">
+        <strong style="color:var(--ink)">Why this is defensible:</strong> every corrected OCR field and every
+        repayment outcome is proprietary training data a new entrant cannot buy — and the merchant's own
+        digital ledger is the switching cost.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>No credit risk · no capital held · revenue scales with partner disbursement</span>
+    <span>06 / 07</span>
+  </div>
+</section>
+
+<!-- ============ 7 · SDG + TEAM ============ -->
+<section class="slide">
+  <div class="top">
+    <div class="brandline">Halkhata<span class="iq">IQ</span></div>
+    <span class="pagenum">Impact &amp; team</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:7mm">
+    <div>
+      <span class="pill amber">UN SDG · Target 8.10</span>
+      <h2 style="font-size:19pt;margin-top:4mm">Expanding access to formal financial services for all</h2>
+      <p style="font-size:9pt;line-height:1.55;color:var(--ink2);font-style:italic;border-left:.6mm solid rgba(217,142,43,.45);padding-left:4mm;margin-top:4mm">
+        “Strengthen the capacity of domestic financial institutions to encourage and expand access to banking,
+        insurance and financial services for all.”
+        <span style="display:block;font-style:normal;color:var(--ink3);font-size:7.5pt;margin-top:2mm">— UN SDG 8, Target 8.10</span>
+      </p>
+      <p style="font-size:8.5pt;line-height:1.55;color:var(--ink2);margin-top:4mm">
+        Target 8.10 is about the <em>capacity</em> of institutions — precisely where this product acts. Official
+        indicator <strong style="color:var(--ink)">8.10.2</strong> tracks the share of adults with an account at a
+        financial institution or mobile-money provider; moving a merchant from the mahajan to a regulated lender
+        is exactly that movement.
+      </p>
+
+      <h3 style="font-size:9.5pt;font-weight:600;margin-top:5mm">What we will actually measure</h3>
+      <ul class="ticks" style="margin-top:2.5mm">
+        <li><strong style="color:var(--ink)">First-time formal borrowers</strong> — merchants receiving their first
+            regulated-institution loan through a HalkhataIQ assessment.</li>
+        <li><strong style="color:var(--ink)">Interest cost avoided</strong> — taka saved versus the informal rate,
+            per borrower per year.</li>
+        <li><strong style="color:var(--ink)">Share of women merchants scored</strong> — collateral requirements hit
+            them hardest; we report the split from day one.</li>
+        <li><strong style="color:var(--ink)">Rural and peri-urban share</strong> — a check that this does not quietly
+            become a city-only tool.</li>
+      </ul>
+      <p class="srcnote">Each is platform-generated from our own records — falsifiable, not an estimate we ask
+         a judge to take on trust.</p>
+    </div>
+
+    <div>
+      <span class="kicker">The team</span>
+      <h3 style="font-size:13pt;font-weight:600;margin-top:3mm">DIU_Legacy1831 · AM26-0146</h3>
+      <p class="bn" style="font-size:9pt;color:var(--ink2);margin-top:1.5mm">ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি</p>
+      <p style="font-size:8pt;color:var(--ink3);margin-top:2mm">Four undergraduate Software Engineering students,
+         Daffodil International University.</p>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:4mm;gap:3mm">
+        <div class="card" style="padding:3.5mm"><h3 style="font-size:8.5pt">Imranul Islam Shihab</h3>
+          <p style="font-size:7pt;color:var(--brand)">Team Leader</p>
+          <p class="mono" style="font-size:6.5pt;color:var(--ink3);margin-top:1mm">SWE · 232-35-733</p></div>
+        <div class="card" style="padding:3.5mm"><h3 style="font-size:8.5pt">Imtiaz Ibna Kamal</h3>
+          <p style="font-size:7pt;color:var(--brand)">Member</p>
+          <p class="mono" style="font-size:6.5pt;color:var(--ink3);margin-top:1mm">SWE · 232-35-680</p></div>
+        <div class="card" style="padding:3.5mm"><h3 style="font-size:8.5pt">Siyam Bhuiyan</h3>
+          <p style="font-size:7pt;color:var(--brand)">Member</p>
+          <p class="mono" style="font-size:6.5pt;color:var(--ink3);margin-top:1mm">SWE · 232-35-595</p></div>
+        <div class="card" style="padding:3.5mm"><h3 style="font-size:8.5pt">Shaikh Mohammad Moballig</h3>
+          <p style="font-size:7pt;color:var(--brand)">Member</p>
+          <p class="mono" style="font-size:6.5pt;color:var(--ink3);margin-top:1mm">SWE · 242-35-287</p></div>
+      </div>
+
+      <div class="card" style="margin-top:4mm">
+        <h3 style="font-size:9.5pt">Round 3 build plan · 11–20 December</h3>
+        <table style="margin-top:2.5mm">
+          <tbody>
+            <tr><th class="mono" style="width:26%;color:var(--brand);font-size:7.5pt">Dec 11–12</th>
+                <td style="font-size:7.5pt">Capture, preprocessing, cell segmentation, quality gate</td></tr>
+            <tr><th class="mono" style="color:var(--brand);font-size:7.5pt">Dec 13–14</th>
+                <td style="font-size:7.5pt">Bangla OCR, MFS statement parser, correction loop</td></tr>
+            <tr><th class="mono" style="color:var(--brand);font-size:7.5pt">Dec 15–16</th>
+                <td style="font-size:7.5pt">Integrity detection and the feature engine</td></tr>
+            <tr><th class="mono" style="color:var(--brand);font-size:7.5pt">Dec 17–18</th>
+                <td style="font-size:7.5pt">Scoring model, calibration, SHAP explanations</td></tr>
+            <tr><th class="mono" style="color:var(--brand);font-size:7.5pt">Dec 19–20</th>
+                <td style="font-size:7.5pt">Integration behind both surfaces, auth, end-to-end testing</td></tr>
+          </tbody>
+        </table>
+        <p class="srcnote" style="margin-top:3mm">Per rulebook §5.3 no backend, database or AI code exists in the
+          repository before 11 December, 12:00 PM. What is deployed today is the interface and the specification.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>halkhataiq.vercel.app · github.com/imransihab0/halkhataIQ · MIT licensed</span>
+    <span>07 / 07</span>
+  </div>
+</section>
+
+</body>
+</html>
