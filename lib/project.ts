@@ -1,6 +1,6 @@
 /** Single source of truth for team + submission metadata shown across the site. */
 
-export const REPO_URL = "https://github.com/your-team/halkhataiq";
+export const REPO_URL = "https://github.com/imransihab0/halkhataIQ";
 
 export const TEAM = {
   name: "DIU_Legacy1831",
