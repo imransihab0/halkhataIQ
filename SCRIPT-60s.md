@@ -1,63 +1,46 @@
-# 60-second pitch script (English)
+# 60-second pitch — one block per slide (English)
 
-HalkhataIQ · Team DIU_Legacy1831 · **161 spoken words** · at 160 wpm ≈ **60 seconds**
+HalkhataIQ · Team DIU_Legacy1831 · **159 spoken words** · at 160 wpm ≈ **60 seconds** · 11 blocks, 11 slides
 
-> Fast, flat delivery. No pauses for effect — there is no room. Pause only at `//`.
-
-## Slide plan — 6 of the 11 slides
-
-Sixty seconds will not carry eleven slides. Use these six and skip 3, 6, 8 and 9
-(they stay in the deck for Q&A). Deck: https://claude.ai/artifact/WG5MNNMygUukqGh6nmuxtU
-
-| Time | Slide | Title | On it |
-| --- | --- | --- | --- |
-| 0:00 – 0:05 | **1** | Cover | Product name, team, SDG badge |
-| 0:05 – 0:15 | **2** | The problem | Rahima, the four stats |
-| 0:15 – 0:25 | **4** | Three steps | Photograph → verify → score |
-| 0:25 – 0:37 | **5** | Five-stage pipeline | The technical chain |
-| 0:37 – 0:45 | **7** | The score | 710 gauge + SHAP factors |
-| 0:45 – 0:53 | **10** | SDG 8.10 | Green statement slide |
-| 0:53 – 1:00 | **11** | Team + links | Close on the links |
-
-Advance on the `//` marks — each one is a slide change.
+Eleven slides in sixty seconds is about **five seconds each**. Say one block,
+click, say the next. Nothing else. Deck: https://claude.ai/artifact/WG5MNNMygUukqGh6nmuxtU
 
 ---
 
-## 0:00 – 0:15 · The problem
-*On screen: slide 1 (cover) → slide 2 (the problem)*
+### ▸ SLIDE 1 — Cover · 0:00–0:04
+> We are team DIU_Legacy1831, and this is **HalkhataIQ**.
 
-> Millions of Bangladeshi shopkeepers record every sale and every customer’s
-> *baki* in a paper notebook — a **Halkhata**. Rahima Begum takes five thousand
-> six hundred taka a day in Mirpur, seven years trading. // No bank will lend to
-> her, because her whole financial history is inside that notebook.
+### ▸ SLIDE 2 — The problem · 0:04–0:11
+> Rahima Begum takes five thousand six hundred taka a day in Mirpur. No bank will lend to her.
 
-## 0:15 – 0:45 · What we built
-*On screen: slide 4 (three steps) → slide 5 (pipeline) → slide 7 (the score)*
+### ▸ SLIDE 3 — Her two options · 0:11–0:17
+> Her history is only on paper, so her fast money is a *mahajan* at four percent monthly.
 
-> We are team DIU_Legacy1831, and **HalkhataIQ** turns that notebook into a
-> credit file.
->
-> She photographs a page. Computer vision straightens it. OCR reads the
-> handwritten Bangla numerals with a confidence value on every field. We
-> reconcile the totals against her bKash statement, so a fabricated page is
-> caught. // Then a gradient-boosted model returns a default risk, a score from
-> **300 to 850**, and SHAP attributions telling the loan officer exactly why.
+### ▸ SLIDE 4 — Three steps · 0:17–0:24
+> We fix that in three steps: she photographs a page, we verify it, she gets a score.
 
-## 0:45 – 0:53 · Impact
-*On screen: slide 10 (SDG 8.10)*
+### ▸ SLIDE 5 — The pipeline · 0:24–0:35
+> Five stages. Computer vision flattens the photo. OCR reads handwritten Bangla numerals with per-field confidence. Integrity tests reconcile her totals against bKash. Those features feed a gradient-boosted model.
 
-> That moves a merchant from a *mahajan* at fifty percent a year to a regulated
-> lender — **UN SDG target 8.10**.
+### ▸ SLIDE 6 — Not a wrapper · 0:35–0:41
+> Not a prompt wrapper — a language model cannot be calibrated or back-tested on real repayment.
 
-## 0:53 – 1:00 · Model and close
-*On screen: slide 11 (team + links)*
+### ▸ SLIDE 7 — The score · 0:41–0:47
+> Out comes a **710** score, **eighty-five thousand taka** of credit, and the reasons for both.
 
-> Lenders pay **fifty taka** an assessment and **one percent** on disbursement.
-> //
->
-> **HalkhataIQ — her ledger is her credit history.** Thank you.
+### ▸ SLIDE 8 — Market · 0:47–0:51
+> We sell to the MFIs who cannot underwrite a cash merchant today.
+
+### ▸ SLIDE 9 — SDG 8.10 · 0:51–0:55
+> Every merchant moved off a *mahajan* is **SDG target 8.10** in practice.
+
+### ▸ SLIDE 10 — Business model · 0:55–0:58
+> Fifty taka an assessment, one percent on disbursement.
+
+### ▸ SLIDE 11 — Close · 0:58–1:00
+> Her ledger is her credit history. Thank you.
 
 ---
 
-Longer versions: `SCRIPT.md` (3 min, English) · `SCRIPT-BN.md` (3 min, Bangla) ·
+Other versions: `SCRIPT.md` (3 min) · `SCRIPT-BN.md` (3 min, Bangla) ·
 `SCRIPT-60s-BN.md` (1 min, Bangla)
